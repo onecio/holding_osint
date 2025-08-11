@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Holding & Offshore — Guia Avançado de Defesa, OSINT e Mitigação</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="Guia técnico completo sobre holdings e offshores — constituição, riscos, OSINT, deep web, atores, quem vaza e como detectar vazamentos. Conteúdo para iniciantes, especialistas e autoridades." />
+  <style>
+    :root {
+      --bg: #071229;
+      --card: #071427;
+      --muted: #9fb0c8;
+      --accent: #7c3aed;
+      --accent-2: #06b6d4;
+      --glass: rgba(255,255,255,0.03);
+      --text: #e6eef7;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 8px 32px 0 rgba(2,8,23,0.25);
+      --radius: 16px;
+      --transition: 0.18s cubic-bezier(.4,0,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg, var(--bg), #041122);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    a { color: var(--accent); transition: color var(--transition); }
+    a:hover, a:focus { color: var(--accent-2); text-decoration: underline; }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 32px auto;
+      padding: 32px 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.018), rgba(255,255,255,0.01));
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.03);
+      transition: box-shadow var(--transition);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(180deg, rgba(7,18,41,0.98) 90%, transparent);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 16px 0 rgba(2,8,23,0.10);
+      backdrop-filter: blur(4px);
+      padding: 0 0 10px 0;
+      margin-bottom: 18px;
+      transition: box-shadow var(--transition);
+    }
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 10px 0 10px;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #021124; font-size: 22px;
+      box-shadow: 0 2px 12px 0 rgba(124,58,237,0.12);
+      letter-spacing: 1px;
+      transition: box-shadow var(--transition);
+      border: 2.5px solid #fff2;
+    }
+    .logo:hover { box-shadow: 0 4px 24px 0 rgba(124,58,237,0.22); }
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--accent);
+      line-height: 1.1;
+      text-shadow: 0 2px 8px rgba(124,58,237,0.08);
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      margin-top: 1px;
+    }
+    p.lead {
+      margin: 0 0 0 90px;
+      color: var(--muted);
+      max-width: 720px;
+      font-size: 15px;
+      padding-bottom: 8px;
+      padding-top: 2px;
+    }
+
+    .topnav {
+      display: flex; gap: 8px; align-items: center;
+      background: rgba(255,255,255,0.01);
+      border-radius: 10px;
+      padding: 4px 8px;
+      box-shadow: 0 1px 8px 0 rgba(2,8,23,0.04);
+    }
+    .topnav a {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.03);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+    }
+    .topnav a:hover, .topnav a:focus {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 32px;
+      margin-top: 24px;
+    }
+    aside {
+      position: sticky;
+      top: 90px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding: 22px 18px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 2px 12px 0 rgba(2,8,23,0.08);
+      min-width: 0;
+      transition: box-shadow var(--transition);
+    }
+    aside h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+    aside ul { padding-left: 18px; margin: 0; color: var(--muted); font-size: 14px; }
+    aside ul li { margin-bottom: 4px; }
+
+    article {
+      background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.005));
+      padding: 32px 24px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.02);
+      box-shadow: 0 2px 12px 0 rgba(2,8,23,0.06);
+      min-width: 0;
+      transition: box-shadow var(--transition);
+    }
+    section { margin-bottom: 28px; }
+    h2 { margin: 0 0 10px; font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+    h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+    p { color: var(--muted); line-height: 1.7; font-size: 15px; }
+
+    .card {
+      background: rgba(255,255,255,0.03);
+      padding: 18px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 2px 8px 0 rgba(2,8,23,0.04);
+      margin-bottom: 10px;
+      transition: box-shadow var(--transition), background var(--transition);
+    }
+    .card:hover { background: rgba(124,58,237,0.04); box-shadow: 0 4px 24px 0 rgba(124,58,237,0.10); }
+
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .tool {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.03);
+      color: var(--accent);
+      font-weight: 600;
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+      box-shadow: 0 1px 4px 0 rgba(2,8,23,0.04);
+      text-decoration: none;
+    }
+    .tool:hover, .tool:focus {
+      background: var(--accent-2);
+      color: #fff;
+      box-shadow: 0 2px 12px 0 rgba(6,182,212,0.12);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.01);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px dashed rgba(255,255,255,0.03);
+      color: var(--muted);
+    }
+    th { color: var(--accent); font-weight: 700; background: rgba(124,58,237,0.04); }
+    .muted { color: var(--muted); }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.04);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.03);
+      font-weight: 600;
+    }
+    .cta {
+      display: inline-block;
+      padding: 12px 18px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 2px 8px 0 rgba(124,58,237,0.10);
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+    .cta:hover, .cta:focus {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #fff;
+      box-shadow: 0 4px 24px 0 rgba(6,182,212,0.12);
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .kchain {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .kitem {
+      padding: 16px;
+      border-radius: 12px;
+      background: linear-gradient(180deg,rgba(255,255,255,0.015),rgba(255,255,255,0.005));
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 1px 6px 0 rgba(2,8,23,0.04);
+      transition: box-shadow var(--transition), background var(--transition);
+    }
+    .kitem:hover { background: rgba(6,182,212,0.04); box-shadow: 0 2px 12px 0 rgba(6,182,212,0.10); }
+
+    .accordion {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 1px 8px 0 rgba(2,8,23,0.04);
+      margin-bottom: 10px;
+    }
+    .acc-item { border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .acc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent);
+      transition: background var(--transition), color var(--transition);
+    }
+    .acc-head:hover, .acc-head:focus { background: var(--accent-2); color: #fff; }
+    .acc-body {
+      padding: 14px 18px;
+      background: linear-gradient(180deg,rgba(255,255,255,0.012),transparent);
+      display: none;
+      font-size: 14px;
+      color: var(--muted);
+      transition: background var(--transition);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag {
+      background: rgba(255,255,255,0.03);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-2);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-2); border-radius: 8px; }
+
+    /* Responsividade */
+    @media (max-width: 1100px) {
+      .wrap { padding: 18px 2vw; }
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      aside { position: static; margin-bottom: 24px; }
+      article { padding: 24px 6vw; }
+      .cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .wrap { padding: 8px 0; }
+      header { padding: 0 0 6px 0; margin-bottom: 10px; }
+      .header-main { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 4px 0 4px; }
+      .logo-area { flex-direction: row; gap: 8px; }
+      .logo { width: 38px; height: 38px; font-size: 14px; }
+      .brand-title h1 { font-size: 15px; }
+      .subtitle { font-size: 11px; }
+      .topnav { flex-wrap: wrap; gap: 3px; padding: 2px 2px; }
+      .topnav a { font-size: 11px; padding: 7px 7px; }
+      p.lead { margin: 0 0 0 0; font-size: 12px; padding-bottom: 4px; }
+      aside { padding: 12px 6px; }
+      article { padding: 12px 2vw; }
+      .card { padding: 10px 6px; }
+      .cols { gap: 8px; }
+      .kchain { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="header-main">
+        <div class="logo-area">
+          <div class="logo">HO</div>
+          <div class="brand-title">
+            <h1>Holding & Offshore</h1>
+            <span class="subtitle">Guia Avançado de Defesa, OSINT e Mitigação</span>
+          </div>
+        </div>
+        <nav class="topnav" aria-label="menu-top">
+          <a href="#resumo">Resumo</a>
+          <a href="#fundamentos">Fundamentos</a>
+          <a href="#constituição">Constituição</a>
+          <a href="#socio">Societária</a>
+          <a href="#osint">OSINT</a>
+          <a href="#deepweb">Deep Web</a>
+          <a href="#defesa">Defesas</a>
+        </nav>
+      </div>
+      <p class="lead">Manual técnico e operacional para proprietários, advogados, auditores, autoridades e equipes de segurança — versão interativa, com seções expansíveis para vários níveis de detalhe.</p>
+    </header>
+
+    <div class="grid">
+      <aside>
+        <h3>Atalhos</h3>
+        <ul>
+          <li><a class="inline" href="#socio">Composição societária</a></li>
+          <li><a class="inline" href="#verificacao">Monitorar vazamentos</a></li>
+          <li><a class="inline" href="#deepweb">Deep web & marketplaces</a></li>
+          <li><a class="inline" href="#vetores">Mapa de ataque (Kill‑Chain)</a></li>
+          <li><a class="inline" href="#defesa">Checklist de mitigação</a></li>
+        </ul>
+
+        <h3 style="margin-top:12px">Aviso</h3>
+        <p class="muted">Conteúdo destinado à defesa e conformidade. Este guia não orienta práticas ilegais. Para ações legais específicas (remoção de conteúdo, MLATs), contate seu assessor jurídico.</p>
+
+        <h3 style="margin-top:12px">Exportar</h3>
+        <p class="muted">Você pode exportar esta página para PDF ou solicitar versões por jurisdição (BR / US / BVI / SG).</p>
+        <div style="margin-top:8px"><a class="cta" href="#">Exportar PDF</a></div>
+      </aside>
+
+      <article>
+
+        <section id="resumo">
+          <h2>Resumo executivo</h2>
+          <p>Este documento reúne: (1) conceitos de holdings e offshores; (2) passos de constituição e compliance; (3) técnicas OSINT e fontes de deep/dark web; (4) atores que vazam dados e onde expõem; (5) vetores técnicos e humanos exploráveis por adversários; (6) estratégias práticas de mitigação e monitoramento.</p>
+        </section>
+
+        <section id="fundamentos">
+          <h2>Fundamentos</h2>
+          <h3>Definições</h3>
+          <p><strong>Holding:</strong> entidade cujo propósito principal é deter e administrar participações. <strong>Offshore:</strong> característica jurisdicional — empresa constituída fora do país de residência do(s) beneficiário(s). Uma holding pode ser offshore.</p>
+
+          <h3>Diferenças essenciais</h3>
+          <table>
+            <tr><th>Aspecto</th><th>Holding</th><th>Offshore</th></tr>
+            <tr><td>Função</td><td>Detenção/gestão de ativos</td><td>Jurisdicional (local onde se incorpora)</td></tr>
+            <tr><td>Uso comum</td><td>Governança, sucessão, proteção</td><td>Planejamento internacional, confidencialidade, regime fiscal</td></tr>
+            <tr><td>Risco</td><td>Reclassificação fiscal</td><td>Scrutiny por CRS/FATCA/BEPS</td></tr>
+          </table>
+        </section>
+
+        <section id="constituição">
+          <h2>Constituição e implementação (passo a passo)</h2>
+          <ol>
+            <li>Defina objetivo e documentação de justificativa econômica.</li>
+            <li>Escolha jurisdição e forma jurídica (LTDA/S.A./LLC/IBC/etc.).</li>
+            <li>Planejamento fiscal (CFC rules, tratados, residência fiscal).</li>
+            <li>Elaboração de contrato/estatuto e acordos de sócios.</li>
+            <li>Registro formal (Junta/Companies House/Registered Agent).</li>
+            <li>Transferência de ativos (avaliação, impostos locais — ITBI, ganho de capital).</li>
+            <li>Instalação de governança (reuniões, livros, contabilidade, auditoria).</li>
+            <li>Operacionalização (conta bancária, KYC, compliance e substance).</li>
+          </ol>
+
+          <div class="card">
+            <h3>Recomendações práticas</h3>
+            <ul>
+              <li>Documente o propósito econômico; evite estruturas apenas por "benefício fiscal" sem atividade real.</li>
+              <li>Use provedores com boa reputação e contratos que incluam cláusulas de proteção de dados.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- New integrated section: composition of partners -->
+        <section id="socio">
+          <h2>Composição societária: pessoas físicas e jurídicas (onshore e offshore)</h2>
+          <p>Em holdings e offshores, os sócios podem ser <strong>pessoas físicas</strong> ou <strong>pessoas jurídicas</strong>. Em estruturas internacionais, é comum também a participação de entidades estrangeiras (empresas, trusts ou fundações).</p>
+
+          <div class="cols">
+            <div>
+              <h3>1. Holdings — padrões e implicações</h3>
+              <h4>Pessoa física como sócio</h4>
+              <p>Comum em holdings familiares. Vantagens: simplicidade e controle direto. Riscos: exposição do nome do titular em registros públicos, o que facilita buscas por autoridades, jornalistas e adversários.</p>
+
+              <h4>Pessoa jurídica como sócio</h4>
+              <p>Usado em estruturas empresariais complexas. Permite camadas adicionais entre o beneficiário final e os ativos, dificultando a rastreabilidade e criando espaço para planejamento sucessório e fiscal. Requer cuidado com compliance para evitar requalificação por autoridades.</p>
+
+              <h4>Registro e indicação (Brasil)</h4>
+              <p>No QSA (Quadro de Sócios e Administradores) a Receita classifica os sócios com campos como <code>qualificacao_socio</code> e <code>pais</code>, indicando se o sócio é &quot;Pessoa Física do Brasil&quot;, &quot;Pessoa Jurídica do Brasil&quot;, &quot;Pessoa Física do Exterior&quot; ou &quot;Pessoa Jurídica do Exterior". Em caso de pessoa jurídica, é registrado o CNPJ ou equivalente.</p>
+            </div>
+
+            <div>
+              <h3>2. Offshores — estrutura e opacidade</h3>
+              <h4>Pessoa física</h4>
+              <p>Um indivíduo pode constar como sócio em uma offshore; em algumas jurisdições isso é público, em outras é protegido.</p>
+
+              <h4>Pessoa jurídica estrangeira</h4>
+              <p>Muito comum ver uma cadeia: empresa A (BVI) → empresa B (Panamá) → ativo. Cada empresa adiciona uma camada de opacidade. Essa prática é legítima quando existe justificativa econômica, mas pode ser usada para ocultação.</p>
+
+              <h4>Beneficial Owner (BO)</h4>
+              <p>Mesmo que apareçam várias empresas interpostas, o BO é a pessoa física que, em última instância, exerce controle. Alguns países exigem registro de BO; outros não. Em investigações, identificar o BO é essencial.</p>
+            </div>
+          </div>
+
+          <h3>Como isso aparece nos registros públicos</h3>
+          <p>Se uma offshore tiver relação direta com o Brasil (por exemplo, for sócia de uma empresa brasileira ou possuir bens no país), parte das informações pode constar no QSA. Caso contrário, o pesquisador precisa recorrer ao registro do país onde a offshore foi constituída, a vazamentos (leaks) ou cooperação internacional.</p>
+
+          <div class="card" style="margin-top:10px">
+            <h3>Exemplo prático</h3>
+            <p>Ex.: <em>Empresa XP</em> — O QSA de uma empresa brasileira pode listar &quot;Empresa A (BVI) — Pessoa Jurídica do Exterior&quot;. Para descobrir os sócios da Empresa A, o pesquisador consulta o registro nas BVI, ou procura evidências em leaks, domínios, e documentos públicos.</p>
+          </div>
+
+          <h3>Implicações para investigações e OSINT</h3>
+          <ul>
+            <li>Se o sócio for pessoa física brasileira, a investigação é direta via CPF/CNPJ e registros públicos.</li>
+            <li>Se for pessoa jurídica estrangeira, é necessário pivotar para o registro estrangeiro — o que pode exigir agentes registrados, serviços pagos ou pedidos formais às autoridades.</li>
+            <li>Estruturas em camadas exigem análise de grafos societários e cruzamento com leaks e registros secundários.</li>
+          </ul>
+
+          <h3>Contramedidas específicas</h3>
+          <ul>
+            <li>Use estruturas legítimas e documentadas com razão econômica clara.</li>
+            <li>Considere regras de privacy/WHOIS e provedores confiáveis para registrar domínios e agentes.</li>
+            <li>Documente a cadeia de propriedade e mantenha registros de due diligence para demonstrar substance.</li>
+          </ul>
+        </section>
+
+        <section id="osint">
+          <h2>OSINT: superfície pública e fontes legais</h2>
+          <p class="muted">Métodos legais para mapear quadro societário e exposição pública.</p>
+
+          <div class="accordion">
+            <div class="acc-item">
+              <div class="acc-head">Registros oficiais (Juntas, Receita, Companies House) <span>+</span></div>
+              <div class="acc-body">
+                <p>Consultar contratos sociais, alterações, demonstrações e QSA (Brasil). Em muitos países, dados básicos de administração e sócios são públicos.</p>
+              </div>
+            </div>
+
+            <div class="acc-item">
+              <div class="acc-head">Documentos públicos (cartórios, registros imobiliários) <span>+</span></div>
+              <div class="acc-body">
+                <p>Registros de propriedade e ônus podem revelar empresas interpostas que detêm imóveis ou aeronaves.</p>
+              </div>
+            </div>
+
+            <div class="acc-item">
+              <div class="acc-head">Agregadores e bases comerciais (OpenCorporates, Orbis) <span>+</span></div>
+              <div class="acc-body">
+                <p>Ferramentas pagas consolidam grafos societários; essenciais em due diligence profissional.</p>
+              </div>
+            </div>
+
+            <div class="acc-item">
+              <div class="acc-head">WHOIS, domínios e infra <span>+</span></div>
+              <div class="acc-body">
+                <p>WHOIS histórico, DNS e registros de certificados TLS podem ligar domínios institucionais a e‑mails e provedores usados por holdings.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="deepweb">
+          <h2>Deep Web / Darknet — o que acontece lá?</h2>
+          <p>Na deep web, dados roubados e dumps são comercializados em mercados e fóruns. A dinâmica costuma seguir:</p>
+          <ol>
+            <li>Compromisso de sistema (phishing, exploit) ou insider leak.</li>
+            <li>Exfiltração e agregação de dados (documentos, credenciais).</li>
+            <li>Venda em marketplaces e distribuição em fóruns e canais privados (Telegram, Discord).</li>
+            <li>Uso por compradores: fraude, chantagem, investigação concorrencial, ou oferta a jornalistas/ativistas.</li>
+          </ol>
+
+          <h3>Principais locais onde dados aparecem</h3>
+          <ul>
+            <li>Fóruns (BreachForums, Exploit, RaidForums — nomenclaturas mudam com o tempo).</li>
+            <li>Marketplaces de dados (Genesis Market, outros mercados regionais).</li>
+            <li>Paste sites e repositórios temporários.</li>
+            <li>Grupos fechados em apps (Telegram/Discord) usados por intermediários.</li>
+          </ul>
+        </section>
+
+        <section id="atores">
+          <h2>Quem vaza e quem coleta?</h2>
+          <h3>Vazadores (origem)</h3>
+          <ul>
+            <li>Insiders (funcionários de contabilidade, advogados, agentes registrados).</li>
+            <li>Hackers/criminosos que vendem dados no mercado negro.</li>
+            <li>Hacktivistas que expõem por motivos políticos.</li>
+            <li>Data brokers — agregadores (alguns legais, outros nem tanto) que compilam dados de várias fontes.</li>
+          </ul>
+
+          <h3>Coletores / compradores</h3>
+          <ul>
+            <li>Criminosos (fraude, extorsão, lavagem).</li>
+            <li>Concorrentes (espionagem comercial).</li>
+            <li>Jornalistas e ONGs (investigação; nem sempre malicioso, mas expõe reputacionalmente).</li>
+            <li>Serviços de due diligence privados — alguns atuam eticamente, outros revendem sem checar consentimento).</li>
+          </ul>
+        </section>
+
+        <section id="verificacao">
+          <h2>Como verificar se seus dados foram vazados</h2>
+          <p>Combinar ferramentas públicas e serviços profissionais:</p>
+          <div class="card">
+            <h3>Ferramentas públicas</h3>
+            <div class="tools">
+              <a class="tool" href="https://haveibeenpwned.com" target="_blank">Have I Been Pwned</a>
+              <a class="tool" href="https://dehashed.com" target="_blank">Dehashed</a>
+              <a class="tool" href="https://intelx.io" target="_blank">Intelligence X</a>
+            </div>
+            <p class="muted">Faça buscas por e‑mail corporativo, domínios e nomes de entidades. Use variações (ex.: CNPJ, razão social, nomes dos sócios).</p>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <h3>Serviços profissionais</h3>
+            <p class="muted">Contrate Dark Web Monitoring, DRP (Digital Risk Protection) e provedores de threat intelligence (DarkOwl, KELA, SpyCloud). Esses serviços fazem crawls em fóruns fechados e marketplaces e entregam alertas e relatórios jurídicos.</p>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <h3>Checklist rápido de verificação</h3>
+            <ol>
+              <li>Buscar e-mails corporativos em HaveIBeenPwned/Dehashed.</li>
+              <li>Pesquisar domínios e WHOIS histórico (DomainTools, SecurityTrails).</li>
+              <li>Consultar ICIJ / Aleph por nomes e empresas.</li>
+              <li>Monitorar paste sites e grupos públicos relacionados.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="vetores">
+          <h2>Vetores adversários & Kill‑Chain ampliada</h2>
+          <p class="muted">Fluxo típico de ataque e controles correspondentes.</p>
+          <div class="kchain">
+            <div class="kitem"><strong>Reconhecimento</strong><p class="muted">OSINT, WHOIS, archive.org, redes sociais. <strong>Defesa:</strong> minimizar pegada pública, WHOIS privacy.</p></div>
+            <div class="kitem"><strong>Triagem & Enriquecimento</strong><p class="muted">Correlacionar dados, encontrar fornecedores vulneráveis. <strong>Defesa:</strong> auditar fornecedores, cláusulas de segurança.</p></div>
+            <div class="kitem"><strong>Compromisso</strong><p class="muted">Phishing, exploits em sistemas de terceiros, comprometimento de e-mail. <strong>Defesa:</strong> MFA, EDR, segmentação de contas.</p></div>
+            <div class="kitem"><strong>Exfiltração & Venda</strong><p class="muted">Dados extraídos e vendidos na dark web; risco reputacional e fraude. <strong>Defesa:</strong> DLP, criptografia em repouso e em trânsito.</p></div>
+          </div>
+        </section>
+
+        <section id="defesa">
+          <h2>Defesas, governança e resposta</h2>
+          <h3>Governança</h3>
+          <ul>
+            <li>Documentar finalidade e atividade econômica (evidências de substance).</li>
+            <li>Cláusulas contratuais com fornecedores (SLA de segurança, penalties).</li>
+            <li>Plano de retenção/eliminação de documentos sensíveis.</li>
+          </ul>
+
+          <h3>Tecnologia & Segurança</h3>
+          <ul>
+            <li>MFA, senhas gerenciadas, vaults para chaves e segredos.</li>
+            <li>EDR/AV modernos, SIEM com regras para atividade suspeita.</li>
+            <li>Criptografia de arquivos (AES-256), assinatura e cofre de documentos.</li>
+            <li>Network segmentation e zero-trust para acessos administrativos.</li>
+          </ul>
+
+          <h3>Monitoramento e inteligência</h3>
+          <ul>
+            <li>Dark web monitoring (contratar provedores confiáveis).</li>
+            <li>Alertas OSINT contínuos (nome da entidade, CNPJ, e‑mails).</li>
+            <li>Testes regulares (red team), tabletop exercises jurídicos e técnicos.</li>
+          </ul>
+
+          <h3>Resposta a incidentes</h3>
+          <ol>
+            <li>Contenção imediata (credenciais, acessos).</li>
+            <li>Comunicação jurídica (notificações, pedidos de remoção).</li>
+            <li>Remediação técnica e re-auditoria de fornecedores.</li>
+            <li>Relatório e lições aprendidas para governança.</li>
+          </ol>
+        </section>
+
+        <section id="ferramentas">
+          <h2>Ferramentas & recursos (lista expandida)</h2>
+          <div class="card">
+            <h3>OSINT / grafos</h3>
+            <div class="tools">
+              <a class="tool" href="https://opencorporates.com" target="_blank">OpenCorporates</a>
+              <a class="tool" href="https://maltego.com" target="_blank">Maltego</a>
+              <a class="tool" href="https://www.bvdinfo.com" target="_blank">Bureau van Dijk (Orbis)</a>
+              <a class="tool" href="https://osintframework.com" target="_blank">OSINT Framework</a>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <h3>Deep / Dark Web monitoring</h3>
+            <div class="tools">
+              <a class="tool" href="https://darkowl.com" target="_blank">DarkOwl</a>
+              <a class="tool" href="https://www.kela.com" target="_blank">KELA</a>
+              <a class="tool" href="https://www.spycloud.com" target="_blank">SpyCloud</a>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <h3>Infra & domínio</h3>
+            <div class="tools">
+              <a class="tool" href="https://www.shodan.io" target="_blank">Shodan</a>
+              <a class="tool" href="https://censys.io" target="_blank">Censys</a>
+              <a class="tool" href="https://securitytrails.com" target="_blank">SecurityTrails</a>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <h3>Leak & credenciais</h3>
+            <div class="tools">
+              <a class="tool" href="https://haveibeenpwned.com" target="_blank">HaveIBeenPwned</a>
+              <a class="tool" href="https://dehashed.com" target="_blank">Dehashed</a>
+              <a class="tool" href="https://intelx.io" target="_blank">Intelligence X</a>
+            </div>
+          </div>
+
+        </section>
+
+        <section>
+          <h2>Checklist executivo de blindagem</h2>
+          <table>
+            <tr><th>Área</th><th>Ação Prioritária</th></tr>
+            <tr><td>Diretoria</td><td>Documentar propósito económico e aprovação formal da estrutura</td></tr>
+            <tr><td>Jurídico</td><td>Revisar contratos, cláusulas de confidencialidade e planos de ação judicial</td></tr>
+            <tr><td>TI</td><td>MFA, EDR, SIEM e segmentation crítica</td></tr>
+            <tr><td>Contabilidade</td><td>Provas de atividade (substance), livros e demonstrações em dia</td></tr>
+            <tr><td>Fornecedor</td><td>Avaliar risco de terceiros e exigir auditorias/penalidades</td></tr>
+          </table>
+        </section>
+
+        <footer style="margin-top:20px;display:flex;justify-content:space-between;align-items:center">
+          <div class="muted">Disclaimer: Conteúdo para defesa, educação e conformidade. Consulte advogado para ações legais.</div>
+          <div><a class="cta" href="#">Solicitar versão por jurisdição</a></div>
+        </footer>
+
+      </article>
+    </div>
+  </div>
+
+  <script>
+    // Accordion behavior
+    document.querySelectorAll('.acc-head').forEach(h=>{
+      h.addEventListener('click',()=>{
+        const body=h.nextElementSibling; const open=body.style.display==='block';
+        document.querySelectorAll('.acc-body').forEach(b=>b.style.display='none');
+        body.style.display = open ? 'none' : 'block';
+      })
+    });
+
+    // smooth scrolling for anchors
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t) t.scrollIntoView({behavior:'smooth',block:'start'});});
+    });
+  </script>
+</body>
+</html>
